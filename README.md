@@ -80,10 +80,9 @@ git clone https://github.com/intspired/nos3-spacecop-lab.git && cd nos3-spacecop
 ```
 
 `setup.sh` runs the five steps in `scripts/` in order, stops at the first one that
-fails and tells you which it was. No logout is needed partway through: once
-`01-install-deps.sh` has added you to the `docker` group, `setup.sh` runs the
-remaining steps under `sg docker` so they pick the new group up straight away,
-falling back to calling Docker through `sudo` if `sg` is unavailable.
+fails and tells you which it was. On a fresh VM the `docker` group may not apply
+until you log out. If the launch check fails with a docker permission error, log out and
+back in (or reboot), then run `./scripts/03-build-launch.sh`.
 
 The first build pulls Docker images and takes a long time; leave it running.
 
@@ -281,7 +280,7 @@ A harmless way to make SpaceCOP report something is to step the spacecraft clock
 
 That seconds value is a Unix timestamp in mid-2025, far from where the simulated clock
 currently is, so the command lands as a large unexplained jump in spacecraft time.
-SpaceCOP picks it up and raises an event naming **GNTM-6**, the SPARTA Indicator of
+SpaceCOP should pick it up and raise an event naming **GNTM-6**, the SPARTA Indicator of
 Behavior for time desynchronisation. The related technique is
 [EX-0012.12 System Clock](https://sparta.aerospace.org/technique/EX-0012/12/) — an
 attacker shifting a spacecraft's clock to break key validity windows, stored command
