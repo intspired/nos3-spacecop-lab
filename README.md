@@ -397,9 +397,9 @@ These are the things that actually cost me time.
 
 ## Disclaimer
 
-I am not affiliated with NASA, The Aerospace Corporation, or anyone else involved in
-building NOS3, SpaceCOP or SPARTA, and nothing here is endorsed by them. These are my own
-notes from getting the lab working, and I have no doubt some of it could be done better.
+I am not affiliated with NASA or the NOS3, SpaceCOP or SPARTA teams, and nothing here is
+endorsed by them. These are my own notes from getting the lab working. Issues and
+suggestions are welcome.
 
 This is for learning and lab use, on a simulator running on hardware you own. Everything
 described here happens inside a VM on your own machine.
