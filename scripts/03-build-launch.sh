@@ -17,6 +17,9 @@ esac
 
 say() { printf '\n==> %s\n' "$*"; }
 
+# shellcheck source=scripts/lib-launch.sh
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib-launch.sh"
+
 [[ -d "$NOS3_DIR" ]] || { printf 'FAIL: %s not found. Run ./scripts/02-get-nos3.sh first.\n' "$NOS3_DIR" >&2; exit 1; }
 cd "$NOS3_DIR"
 
@@ -48,8 +51,14 @@ fi
 say "make (the first build pulls images and takes a long time)"
 make
 
+say "xhost +local:docker"
+launch_allow_x11
+
 say "make launch"
 make launch
+
+say "Checking that containers are running"
+launch_verify_running
 
 # --- TODO 3: what to check next ---
 cat <<'MSG'

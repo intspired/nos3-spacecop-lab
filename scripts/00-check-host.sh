@@ -4,10 +4,13 @@
 set -euo pipefail
 
 # --- config (override via environment) ---
-# VERIFY: set these to the values you actually tested. The NOS3 docs do not name a
-# supported Ubuntu release, so this is your choice, not an upstream requirement.
+# The NOS3 docs do not name a supported Ubuntu release; 22.04 is what this lab was
+# tested on, not an upstream requirement.
 EXPECTED_UBUNTU="${EXPECTED_UBUNTU:-22.04}"
-MIN_RAM_GB="${MIN_RAM_GB:-8}"      # NOS3 docs: "8192 MB of memory will suffice"
+# An 8 GB VM reports about 7.7 GB of usable RAM once the hypervisor and kernel have
+# taken their share, so the threshold sits below 8 to avoid warning about a VM that
+# is actually sized correctly.
+MIN_RAM_GB="${MIN_RAM_GB:-7}"      # NOS3 docs: "8192 MB of memory will suffice"
 MIN_DISK_GB="${MIN_DISK_GB:-32}"   # NOS3 docs: 32 GB may work, 64 GB+ recommended
 CONNECTIVITY_URL="${CONNECTIVITY_URL:-https://download.docker.com}"
 # -----------------------------------------
@@ -31,8 +34,10 @@ ok "Ubuntu $distro_ver"
 
 # --- TODO 2: RAM and disk ---
 ram_kb="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)"
-ram_gb=$(( ram_kb / 1024 / 1024 ))
-if (( ram_gb < MIN_RAM_GB )); then
+# Tenths of a GB, so an 8 GB VM reads as 7.7 rather than being truncated to 7.
+ram_tenths=$(( ram_kb * 10 / 1024 / 1024 ))
+ram_gb="$(( ram_tenths / 10 )).$(( ram_tenths % 10 ))"
+if (( ram_tenths < MIN_RAM_GB * 10 )); then
   warn "RAM is ${ram_gb} GB, below the ${MIN_RAM_GB} GB minimum. The build may fail or thrash."
 else
   ok "RAM ${ram_gb} GB"

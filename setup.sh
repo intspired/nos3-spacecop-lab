@@ -87,6 +87,15 @@ SHIM
   return 1
 }
 
+# Ask Docker what is running, under whichever access mode is in force.
+docker_ps_names() {
+  case "$DOCKER_MODE" in
+    sg)   sg docker -c 'docker ps --format "{{.Names}}"' ;;
+    shim) "$SHIM_DIR/docker" ps --format '{{.Names}}' ;;
+    *)    docker ps --format '{{.Names}}' ;;
+  esac
+}
+
 # Run one step under whichever Docker access mode is in force.
 run_script() {
   local script="$1"
@@ -107,6 +116,8 @@ done
 if [[ -f "$SCRIPTS_DIR/stop.sh" && ! -x "$SCRIPTS_DIR/stop.sh" ]]; then
   chmod +x "$SCRIPTS_DIR/stop.sh"
 fi
+# Sourced by the launch steps, so a missing copy only shows up mid-build.
+[[ -f "$SCRIPTS_DIR/lib-launch.sh" ]] || { err "Missing $SCRIPTS_DIR/lib-launch.sh"; exit 1; }
 
 banner "NOS3 + SpaceCOP lab setup"
 note "Running ${#STEPS[@]} steps from $SCRIPTS_DIR"
@@ -143,6 +154,28 @@ for step in "${STEPS[@]}"; do
     fi
   fi
 done
+
+# The launch steps check this for themselves, but setup.sh should not report that
+# NOS3 is running on the strength of exit codes alone: `make launch` returns 0 even
+# when the containers die on startup.
+banner "Verifying NOS3 is running"
+if ! running="$(docker_ps_names)"; then
+  printf '\n'
+  err "All $total steps completed but Docker could not be queried, so NOS3 is unverified."
+  note "If docker only works with sudo, log out and back in (or reboot) so your docker"
+  note "group membership takes effect, then run ./scripts/03-build-launch.sh."
+  exit 1
+fi
+if [[ -z "$running" ]]; then
+  printf '\n'
+  err "All $total steps completed but no containers are running: NOS3 is not up."
+  note "Find out why with:  docker ps -a"
+  note "                    docker logs <container>"
+  note "Then bring it back up with:  ./scripts/03-build-launch.sh"
+  exit 1
+fi
+note "Running containers:"
+printf '%s\n' "$running" | sed 's/^/      /'
 
 banner "All $total steps completed"
 cat <<'MSG'

@@ -5,9 +5,10 @@ set -euo pipefail
 
 # --- config ---
 NOS3_DIR="${NOS3_DIR:-$HOME/nos3}"
-# VERIFY: pin this to the commit you tested. `main` moves, so a future clone will
-# not match the versions table in the README until you replace this with a SHA.
-NOS3_REF="${NOS3_REF:-main}"
+# Pinned to the commit this lab was built and tested against. `main` moves, so a
+# later clone would not match the versions table in the README. Override with
+# NOS3_REF=main to track upstream instead.
+NOS3_REF="${NOS3_REF:-1dadc685}"
 NOS3_REPO="${NOS3_REPO:-https://github.com/nasa/nos3.git}"
 # --------------
 

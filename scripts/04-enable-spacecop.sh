@@ -19,6 +19,9 @@ esac
 
 say() { printf '\n==> %s\n' "$*"; }
 
+# shellcheck source=scripts/lib-launch.sh
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib-launch.sh"
+
 [[ -f "$MISSION_CFG" ]] || { printf 'FAIL: %s not found. Run ./scripts/02-get-nos3.sh first.\n' "$MISSION_CFG" >&2; exit 1; }
 
 rebuild() {
@@ -36,8 +39,12 @@ rebuild() {
   make clean
   say "make"
   make
+  say "xhost +local:docker"
+  launch_allow_x11
   say "make launch"
   make launch
+  say "Checking that containers are running"
+  launch_verify_running
 }
 
 # --- TODO 4: --revert ---
