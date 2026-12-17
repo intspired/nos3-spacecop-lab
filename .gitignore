@@ -1,0 +1,9 @@
+# Local working copies and VM files never go in this repo
+nos3/
+*.vmdk
+*.vmx
+*.iso
+.venv/
+
+# Created by setup.sh when it has to reach Docker through sudo
+.setup-docker-shim/
